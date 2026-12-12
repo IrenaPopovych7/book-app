@@ -12,7 +12,7 @@ const english: Record<string, string> = {
   "Основна навігація": "Main navigation",
   "Про книжку": "The workbook",
   "Про авторку": "The author",
-  "Відгуки": "Reviews",
+  Відгуки: "Reviews",
   "Отримати книжку": "Get the workbook",
   "КНИЖКА-ПРАКТИКУМ · УКРАЇНСЬКОЮ": "A PRACTICAL WORKBOOK · IN UKRAINIAN",
   "ваша історія.": "your story.",
@@ -21,6 +21,7 @@ const english: Record<string, string> = {
   "Розкажіть про себе та свою справу так, щоб вас почули. Створіть власну самопрезентацію за 5 кроків — без чужих сценаріїв, своїми словами.":
     "Introduce yourself and your work in a way that connects. Build your own self-introduction in five steps — in your words, without someone else’s script.",
   "Отримати PDF за 5 €": "Get the PDF for €5",
+  "Купити PDF за 5 €": "Buy the PDF for €5",
   "Зазирнути всередину": "Take a look inside",
   "48 сторінок · PDF одразу після оплати":
     "48 pages · PDF available after payment",
