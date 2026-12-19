@@ -2,30 +2,26 @@ import type { Route } from "./+types/home"
 import { useLoaderData } from "react-router"
 import { getLanguage, translator } from "~/lib/i18n"
 import { useEffect, useId, useRef, useState } from "react"
+import { ExcerptReader, PreviewDialog } from "~/components/book-preview"
+import { ClientStories } from "~/components/client-stories"
+import {
+  tabletPreviews,
+  type BookPreview,
+  type OpenPreview,
+} from "~/lib/book-previews"
 import {
   ArrowLeft,
-  ArrowDown,
   ArrowRight,
   BookOpen,
   Check,
   Camera,
-  ChevronDown,
   Plus,
-  X,
 } from "lucide-react"
 
 const assetBase =
   "https://cdn.wdgtsrc.com/408ca0ccc19412119d2bbc6f7b83f91e8400634/resize_landing/"
 const portrait = `${assetBase}1718664571385_jpg/source.webp`
-const bookCover = "/book-cover.jpg"
 const avMonogram = "/av-logo-gold.png"
-const previews = [
-  bookCover,
-  ...[1, 2, 3].map(
-    (n) => `${assetBase}${encodeURIComponent(`крок ${n}_jpg`)}/source.webp`
-  ),
-]
-const previewLabels = ["Обкладинка", "Фрагмент 1", "Фрагмент 2", "Фрагмент 3"]
 const pdfPaymentLink = "https://secure.wayforpay.com/button/bde00061852d1"
 const reviewSource = "https://www.instagram.com/p/DVJJ0n1iHwt/"
 const courseReviews = [
@@ -49,7 +45,7 @@ const courseReviews = [
   },
   {
     name: "Тетяна Замислова",
-    role: "Директорка з розвитку бізнесу «СБ Малакут», цифрова психологиня",
+    role: "Цифрова психологиня, учасниця курсу",
     quote:
       "Я проходила курс «Впевнена самопрезентація» у знаковий момент: після початку повномасштабної війни й переїзду в Португалію. Курс Анни став величезною підтримкою. Всім щиро рекомендую книжку для ознайомлення та користування!",
   },
@@ -66,38 +62,41 @@ const reviewPhotos = [
     caption: "Марія Федина — про легкість читання та важливі думки.",
   },
 ]
+const groupFeatures = [
+  "Книжка-практикум у форматі PDF",
+  "Доступ до закритої групи підтримки",
+  "Можливість ставити запитання за матеріалами книжки",
+]
+const introductionSupport =
+  "Допомога зі створенням або доопрацюванням самопрезентації"
 const offers = [
   {
     name: "STANDARD",
     price: 11,
-    note: "Читати й відчувати підтримку",
+    note: "Практикум із групою підтримки",
     link: "https://secure.wayforpay.com/button/bafabfb75b10c",
-    features: [
-      "Книжка у форматі PDF",
-      "Закрита група підтримки",
-      "Запитання за матеріалами книжки",
-    ],
+    features: groupFeatures,
   },
   {
     name: "PREMIUM",
     price: 31,
-    note: "Додати особистий зворотний зв’язок",
+    note: "Група й одна особиста онлайн-зустріч для роботи над самопрезентацією",
     link: "https://secure.wayforpay.com/button/b4a5157e0632f",
     features: [
-      "Усе з пакета STANDARD",
-      "Одна індивідуальна онлайн-зустріч",
-      "Допомога зі створенням або доопрацюванням самопрезентації",
+      ...groupFeatures,
+      "Одна особиста онлайн-зустріч з Анною",
+      introductionSupport,
     ],
   },
   {
     name: "VIP",
     price: 50,
-    note: "Більше простору для особистої роботи",
+    note: "Дві особисті зустрічі та розбір арттерапевтичної практики",
     link: "https://secure.wayforpay.com/button/b89264964793d",
     features: [
-      "Книжка PDF, група та запитання",
-      "Дві індивідуальні зустрічі",
-      "Допомога із самопрезентацією",
+      ...groupFeatures,
+      "Дві особисті зустрічі з Анною",
+      introductionSupport,
       "Розбір арттерапевтичної практики",
       "Підтримка зі складними переживаннями під час читання",
     ],
@@ -106,15 +105,15 @@ const offers = [
 const questions = [
   {
     q: "Це паперова чи електронна книжка?",
-    a: "Це електронна книжка-практикум українською мовою: 48 сторінок у форматі PDF. Її можна читати на телефоні, планшеті або комп’ютері. Для письмової роботи можна роздрукувати потрібні сторінки.",
+    a: "Це електронний практикум українською мовою у форматі PDF. Читай на телефоні, планшеті чи комп’ютері. Сторінки з вправами можна роздрукувати й заповнювати від руки.",
   },
   {
     q: "Як я отримаю книжку після оплати?",
-    a: "PDF доступний автоматично одразу після успішної оплати через WayForPay. Доставка фізичного примірника не потрібна.",
+    a: "Одразу після успішної оплати через WayForPay ти отримаєш доступ до PDF.",
   },
   {
     q: "Чи потрібен досвід публічних виступів?",
-    a: "Ні. Практикум підійде, якщо ви лише починаєте розповідати про свою справу або хочете по-новому сформулювати вже знайому самопрезентацію. Рухайтеся у власному темпі й повертайтеся до вправ за потреби.",
+    a: "Можеш почати з першого знайомства. Запиши, як ти зараз відповідаєш на запитання «Чим ти займаєшся?», і допрацьовуй свою відповідь із кожним кроком.",
   },
   {
     q: "Чи достатньо самої книжки без підтримки?",
@@ -122,7 +121,7 @@ const questions = [
   },
   {
     q: "Який пакет обрати?",
-    a: "Оберіть PDF за 5 €, якщо хочете працювати самостійно. STANDARD додає групу та можливість ставити запитання. PREMIUM — одну індивідуальну онлайн-зустріч, VIP — дві зустрічі та розбір арттерапевтичної практики. Деталі підтримки можна уточнити в авторки через Instagram.",
+    a: "Обери PDF за 5 €, якщо хочеш працювати самостійно. У STANDARD є група підтримки. PREMIUM додає одну особисту онлайн-зустріч, а VIP — дві зустрічі та розбір арттерапевтичної практики. Про деталі можеш запитати Анну в Instagram.",
   },
 ]
 export function loader({ request }: { request: Request }) {
@@ -139,8 +138,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
     {
       name: "description",
       content: en
-        ? "Anna Voronova’s 48-page Ukrainian workbook. Create your self-introduction in five steps. PDF for €5 with optional support packages."
-        : "48-сторінкова книжка-практикум Анни Воронової. Створіть власну самопрезентацію за 5 кроків. PDF українською за 5 € та додаткові формати підтримки.",
+        ? "Create your self-introduction in five steps with Anna Voronova’s Ukrainian workbook. Try an exercise and choose independent practice or personal support."
+        : "Підготуй відповідь на запитання «Чим ти займаєшся?» за п’ять кроків із книжкою Анни Воронової. Спробуй вправу й обери PDF або практикум із підтримкою.",
     },
   ]
 }
@@ -192,22 +191,20 @@ function ExpandableItem({
     <article
       className={`expandable-item ${className} ${open ? "is-open" : ""}`}
     >
-      <button
-        className="expandable-trigger"
-        id={`${id}-trigger`}
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen(!open)}
-      >
-        <span className="expandable-number">{number}</span>
-        <span className="expandable-title">{title}</span>
-        <ChevronDown
-          className="expandable-chevron"
-          size={21}
-          aria-hidden="true"
-        />
-      </button>
+      <h3>
+        <button
+          className="expandable-trigger"
+          id={`${id}-trigger`}
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+        >
+          <span className="expandable-number">{number}</span>
+          <span className="expandable-title">{title}</span>
+          <Plus className="expandable-indicator" size={21} aria-hidden="true" />
+        </button>
+      </h3>
       <div
         className="expandable-panel"
         id={id}
@@ -223,38 +220,145 @@ function ExpandableItem({
   )
 }
 
+function reviewStep(track: HTMLDivElement) {
+  const first = track.children[0]
+  const second = track.children[1]
+  return second
+    ? second.getBoundingClientRect().left - first.getBoundingClientRect().left
+    : track.clientWidth
+}
+
+function CourseReviewSlider() {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const trackId = useId()
+  const [range, setRange] = useState({ first: 0, last: 1 })
+
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+
+    const syncRange = () => {
+      const step = reviewStep(track)
+      const visibleCount = Math.max(1, Math.round(track.clientWidth / step))
+      const first = Math.max(
+        0,
+        Math.min(
+          courseReviews.length - visibleCount,
+          Math.round(track.scrollLeft / step)
+        )
+      )
+      const last = first + visibleCount
+
+      setRange((current) =>
+        current.first === first && current.last === last
+          ? current
+          : { first, last }
+      )
+    }
+
+    syncRange()
+    track.addEventListener("scroll", syncRange, { passive: true })
+    window.addEventListener("resize", syncRange)
+    return () => {
+      track.removeEventListener("scroll", syncRange)
+      window.removeEventListener("resize", syncRange)
+    }
+  }, [])
+
+  function turn(delta: number) {
+    const track = trackRef.current
+    if (!track) return
+    const step = reviewStep(track)
+    const next = Math.round(track.scrollLeft / step) + delta
+    track.scrollTo({ left: next * step })
+  }
+
+  return (
+    <div id="text-reviews" className="review-slider">
+      <div
+        className="review-slider-track"
+        id={trackId}
+        ref={trackRef}
+        role="region"
+        aria-label="Текстові відгуки"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault()
+            turn(event.key === "ArrowRight" ? 1 : -1)
+          }
+        }}
+      >
+        {courseReviews.map(({ name, role, quote }) => (
+          <figure key={name} className="review-card">
+            <span className="review-mark" aria-hidden="true">
+              “
+            </span>
+            <blockquote cite={reviewSource}>
+              <p>{quote}</p>
+            </blockquote>
+            <figcaption>
+              <strong>{name}</strong>
+              <span>{role}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div className="reader-controls review-slider-controls">
+        <button
+          type="button"
+          aria-label="Попередній відгук"
+          aria-controls={trackId}
+          disabled={range.first === 0}
+          onClick={() => turn(-1)}
+        >
+          <ArrowLeft size={18} aria-hidden="true" />
+        </button>
+        <span role="status" aria-live="polite">
+          {range.first + 1}
+          {range.last > range.first + 1 ? `–${range.last}` : ""} із{" "}
+          {courseReviews.length}
+        </span>
+        <button
+          type="button"
+          aria-label="Наступний відгук"
+          aria-controls={trackId}
+          disabled={range.last === courseReviews.length}
+          onClick={() => turn(1)}
+        >
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function Home() {
   const { language } = useLoaderData<typeof loader>()
   const t = translator(language)
-  const [preview, setPreview] = useState<number | null>(null)
-  const isPreviewOpen = preview !== null
-  const [direction, setDirection] = useState("next")
-  const touchStart = useRef<{ x: number; y: number } | null>(null)
+  const [preview, setPreview] = useState<{
+    page: BookPreview
+    trigger: HTMLButtonElement
+  } | null>(null)
   const heroTouchStart = useRef<{ x: number; y: number } | null>(null)
   const heroSwiped = useRef(false)
   const mainRef = useRef<HTMLElement>(null)
-  const [tabletPage, setTabletPage] = useState(0)
   const [heroPage, setHeroPage] = useState(0)
+  const heroPreview = tabletPreviews[heroPage]
   const [heroDirection, setHeroDirection] = useState("next")
-  const turnPage = (delta: number) => {
-    setDirection(delta > 0 ? "next" : "previous")
-    setPreview((page) =>
-      page === null ? null : (page + delta + previews.length) % previews.length
-    )
-  }
   const turnHeroPage = (delta: number) => {
     setHeroDirection(delta > 0 ? "next" : "previous")
-    setHeroPage((page) => (page + delta + previews.length) % previews.length)
+    setHeroPage(
+      (page) => (page + delta + tabletPreviews.length) % tabletPreviews.length
+    )
   }
-  const openPreview = (index: number, trigger: HTMLButtonElement) => {
-    triggerRef.current = trigger
-    setDirection("next")
-    setPreview(index)
+  const openPreview: OpenPreview = (page, trigger) => {
+    setPreview({ page, trigger })
   }
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
     const elements = mainRef.current?.querySelectorAll(
-      ".section-intro, .situation-grid article, .inside-heading, .preview-card, .author-portrait, .author-copy, .main-offer, .support-offer, .faq-section, .tablet-copy, .tablet-showcase, .review-card, .closing-band .section-wrap"
+      ".section-intro, .situation-grid article, .inside-heading, .preview-card, .author-portrait, .author-copy, .main-offer, .support-offer, .faq-section, .tablet-copy, .tablet-showcase, .review-slider, .closing-band .section-wrap"
     )
     if (!elements || !("IntersectionObserver" in window)) return
     const observer = new IntersectionObserver(
@@ -277,7 +381,7 @@ export default function Home() {
           element.classList.add("scroll-reveal")
           if (
             element.matches(
-              ".preview-card, .support-offer, .situation-grid article, .review-card"
+              ".preview-card, .support-offer, .situation-grid article"
             )
           ) {
             ;(element as HTMLElement).style.setProperty(
@@ -295,21 +399,6 @@ export default function Home() {
       media.removeEventListener("change", revealAll)
     }
   }, [language])
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const triggerRef = useRef<HTMLButtonElement | null>(null)
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (isPreviewOpen) {
-      dialog?.showModal()
-      const old = document.body.style.overflow
-      document.body.style.overflow = "hidden"
-      return () => {
-        document.body.style.overflow = old
-        dialog?.close()
-        triggerRef.current?.focus()
-      }
-    }
-  }, [isPreviewOpen])
   return (
     <>
       <a className="skip-link" href="#main">
@@ -338,7 +427,6 @@ export default function Home() {
         <div className="header-actions">
           <a className="pill header-cta" href="#buy">
             {t("Отримати книжку")}
-            <ArrowRight size={15} />
           </a>
         </div>
       </header>
@@ -346,41 +434,33 @@ export default function Home() {
         <section className="hero section-wrap">
           <div className="hero-copy">
             <p className="eyebrow">
-              <span /> {t("КНИЖКА-ПРАКТИКУМ · УКРАЇНСЬКОЮ")}
+              <span /> Самостійний практикум · PDF українською
             </p>
             <h1>
-              <span className="hero-line">
-                Навколо багато облич та голосів,
-              </span>
-              <span className="hero-line">
-                але почути, запам’ятати й обрати
-              </span>
-              <span className="hero-line">
-                <span className="underline-mark">мають саме тебе.</span>
-              </span>
+              Створи свою <span className="orange-text">самопрезентацію,</span>{" "}
+              щоб впевнено презентувати себе і свою послугу
             </h1>
+            <p className="hero-description">
+              За п’ять кроків ти підготуєш відповідь на запитання «Чим ти
+              займаєшся?» і потренуєшся вимовляти її вголос.
+            </p>
             <div className="hero-actions">
               <a className="pill" href={pdfPaymentLink}>
                 {t("Купити PDF за 5 €")}
-                <ArrowRight size={17} />
               </a>
-              <a className="text-link hero-inside-link" href="#inside">
-                Зазирнути всередину
-                <ArrowDown size={14} />
+              <a className="text-link hero-inside-link" href="#vprava">
+                Спробувати вправу
               </a>
-              <span className="hero-value">за 5 євро — цінності на 5 🍋</span>
             </div>
+            <p className="handwritten hero-quote">
+              «Почути мають саме тебе» <cite>Анна Воронова</cite>
+            </p>
           </div>
           <div className="hero-visual">
             <div className="hero-tablet-scene">
               <div className="hero-tablet-device">
                 <span className="hero-tablet-camera" aria-hidden="true" />
                 <div className="hero-tablet-screen">
-                  <div className="hero-tablet-app-bar">
-                    <BookOpen size={14} />
-                    <span>ваш практикум</span>
-                    <span>PDF</span>
-                  </div>
                   <button
                     className="hero-tablet-page"
                     onPointerDown={(e) => {
@@ -414,77 +494,96 @@ export default function Home() {
                         e.preventDefault()
                         return
                       }
-                      openPreview(heroPage, e.currentTarget)
+                      openPreview(heroPreview, e.currentTarget)
                     }}
-                    aria-label={`Збільшити: ${previewLabels[heroPage]}`}
+                    aria-label={`Збільшити: ${heroPreview.title}`}
                   >
                     <img
                       key={heroPage}
                       className={`hero-tablet-page-image hero-page-${heroDirection}`}
-                      src={previews[heroPage]}
-                      alt={
-                        heroPage === 0
-                          ? "Обкладинка книжки-практикуму"
-                          : `Сторінка практикуму — ${previewLabels[heroPage].toLowerCase()}`
-                      }
+                      src={heroPreview.src}
+                      alt={heroPreview.alt}
                       fetchPriority="high"
-                      width="420"
-                      height="594"
+                      width={heroPreview.width}
+                      height={heroPreview.height}
                     />
-                    <span className="hero-tablet-swipe-hint" aria-hidden="true">
-                      ↔
-                    </span>
                   </button>
-                  <div
-                    className="hero-tablet-pagination"
-                    role="group"
-                    aria-label="Оберіть сторінку практикуму"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => turnHeroPage(-1)}
-                      aria-label="Попередня сторінка"
-                    >
-                      <ArrowLeft size={14} />
-                    </button>
-                    <div className="hero-tablet-dots">
-                      {previews.map((_, index) => (
-                        <button
-                          type="button"
-                          key={index}
-                          onClick={() => {
-                            setHeroDirection(
-                              index > heroPage ? "next" : "previous"
-                            )
-                            setHeroPage(index)
-                          }}
-                          aria-pressed={heroPage === index}
-                          aria-label={previewLabels[index]}
-                        />
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => turnHeroPage(1)}
-                      aria-label="Наступна сторінка"
-                    >
-                      <ArrowRight size={14} />
-                    </button>
-                    <span aria-live="polite">
-                      {heroPage + 1} / {previews.length}
-                    </span>
-                  </div>
                 </div>
               </div>
+              <div
+                className="reader-controls hero-reader-controls"
+                role="group"
+                aria-label="Перегляд книжки"
+              >
+                <button
+                  type="button"
+                  onClick={() => turnHeroPage(-1)}
+                  aria-label="Попередня сторінка"
+                >
+                  <ArrowLeft size={17} aria-hidden="true" />
+                </button>
+                <span aria-live="polite">{heroPreview.title}</span>
+                <button
+                  type="button"
+                  onClick={() => turnHeroPage(1)}
+                  aria-label="Наступна сторінка"
+                >
+                  <ArrowRight size={17} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <div className="paper-sticker">
-              <span>твоя наступна сторінка</span>
-              <strong>
-                твоя впевнена
-                <br />
-                самопрезентація.
-              </strong>
-            </div>
+          </div>
+        </section>
+        <section
+          className="outcomes-section section-wrap"
+          aria-labelledby="outcomes-title"
+        >
+          <div className="section-intro outcomes-intro">
+            <h2 id="outcomes-title">
+              Що ти зможеш{" "}
+              <span className="orange-text">після роботи з книгою?</span>
+            </h2>
+          </div>
+          <div className="outcomes-grid">
+            {[
+              {
+                title: "Скласти коротку самопрезентацію для першого знайомства",
+                detail:
+                  "На запитання відвідувачки ярмарку ти зможеш відповісти двома реченнями. «Я шию сорочки на замовлення. Допомагаю підібрати крій, у якому тобі буде зручно рухатися».",
+              },
+              {
+                title:
+                  "Знайти слова, якими тобі природно розповідати про свою роботу",
+                detail:
+                  "Коли читатимеш текст подрузі вголос, спробуй замінити «надаю послуги з фотозйомки» на звичне «фотографую родини вдома». Прислухайся, яку фразу тобі легше вимовити.",
+              },
+              {
+                title:
+                  "Пояснити клієнту, з яким запитом до тебе звернутися і чим допоможе твоя послуга",
+                detail:
+                  "Якщо ти стилістка, розмову можна почати так. «До мене приходять, коли шафа повна, а на роботу нічого вдягти. Я допомагаю зібрати комплекти з речей, які в тебе вже є».",
+              },
+              {
+                title:
+                  "Адаптувати розповідь до мети зустрічі з клієнтом чи потенційним партнером",
+                detail:
+                  "Якщо йдеш до власниці крамниці з ідеєю партнерства, одразу назви свою пропозицію. «Я шию лляні сорочки й хочу запропонувати невелику колекцію для твоєї крамниці».",
+              },
+              {
+                title:
+                  "Перевірити, що зрозумів співрозмовник, і уточнити формулювання за його відгуком",
+                detail:
+                  "Наприкінці знайомства запитай «З яким запитом ти порадиш звернутися до мене?». Якщо людина запам’ятала тільки слово «фото», уточни у своїй розповіді, що ти знімаєш родини вдома.",
+              },
+            ].map((outcome, index) => (
+              <ExpandableItem
+                key={outcome.title}
+                number={`0${index + 1}`}
+                title={outcome.title}
+                detail={outcome.detail}
+                className="outcome-item"
+              />
+            ))}
           </div>
         </section>
         <section
@@ -493,7 +592,8 @@ export default function Home() {
         >
           <div className="section-intro">
             <h2 id="for-you-title">
-              ЦЯ КНИГА ДЛЯ ТЕБЕ, <span className="orange-text">ЯКЩО ТИ:</span>
+              Коли ця книжка{" "}
+              <span className="orange-text">стане у пригоді?</span>
             </h2>
           </div>
           <div className="situation-grid">
@@ -534,60 +634,11 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <section
-          className="outcomes-section section-wrap"
-          aria-labelledby="outcomes-title"
-        >
-          <div className="section-intro outcomes-intro">
-            <h2 id="outcomes-title">
-              Книга <span className="orange-text">допоможе тобі:</span>
-            </h2>
-          </div>
-          <div className="outcomes-grid">
-            {[
-              {
-                title: "Навести лад у думках",
-                detail:
-                  "Навести лад у думках і підготувати основу для власної самопрезентації.",
-              },
-              {
-                title: "Створити власну самопрезентацію",
-                detail:
-                  "Створити власну самопрезентацію за чіткою структурою з п’яти кроків.",
-              },
-              {
-                title: "Отримати конкретні формули",
-                detail:
-                  "Отримати конкретні формули, які допоможуть говорити про себе зрозуміло, чітко й без розмитих формулювань.",
-              },
-              {
-                title: "Зрозуміти свою унікальність",
-                detail:
-                  "Зрозуміти, у чому твоя унікальність і чим ти відрізняєшся від інших.",
-              },
-              {
-                title: "Донести свою цінність",
-                detail:
-                  "Донести свою цінність так, щоб за перші секунди привернути увагу й залишитися в пам’яті.",
-              },
-            ].map((outcome, index) => (
-              <ExpandableItem
-                key={outcome.title}
-                number={`0${index + 1}`}
-                title={outcome.title}
-                detail={outcome.detail}
-                className="outcome-item"
-              />
-            ))}
-          </div>
-        </section>
         <section id="inside" className="inside-section">
           <div className="section-wrap">
             <div className="inside-heading">
               <div>
-                <span className="handwritten book-description-kicker">
-                  ОПИС КНИГИ
-                </span>
+                <h2>Як створити впевнену самопрезентацію за 5 кроків</h2>
               </div>
               <p>
                 Книга написана на основі курсу та авторського майстермайнду
@@ -597,11 +648,12 @@ export default function Home() {
             </div>
             <div className="book-description-copy">
               <p className="book-description-support">
-                Книга є завершеним продуктом. Ти можеш придбати її самостійно
-                або разом із моєю підтримкою.
+                Поки працюєш із вправами, ти збираєш чернетку розповіді про
+                себе. Перед зустріччю з клієнтом повернися до неї й добери
+                приклад, який відповідає його запиту.
               </p>
               <p className="book-description-lead">
-                <strong>З чого складається книга:</strong>
+                <strong>Що всередині</strong>
               </p>
               <ul className="book-parts">
                 <li>
@@ -623,96 +675,38 @@ export default function Home() {
                   </p>
                 </li>
               </ul>
-              <p className="book-page-note">48 сторінок · українською мовою.</p>
             </div>
-            <div className="book-reader">
-              <span className="handwritten">гортай свій практикум ↴</span>
-              <div className="tablet-showcase">
-                <div className="tablet-device">
-                  <span className="tablet-camera" aria-hidden="true" />
-                  <div className="tablet-screen">
-                    <div className="tablet-app-bar">
-                      <BookOpen size={14} />
-                      <span>ваш практикум</span>
-                      <span>PDF</span>
-                    </div>
-                    <button
-                      className="tablet-page"
-                      onClick={(e) => openPreview(tabletPage, e.currentTarget)}
-                      aria-label={`Збільшити: ${previewLabels[tabletPage]}`}
-                    >
-                      <img
-                        key={tabletPage}
-                        className="tablet-page-image"
-                        src={previews[tabletPage]}
-                        alt={
-                          tabletPage === 0
-                            ? "Обкладинка книжки-практикуму"
-                            : `Сторінка практикуму — ${previewLabels[tabletPage].toLowerCase()}`
-                        }
-                        loading="lazy"
-                        width="420"
-                        height="594"
-                      />
-                      <span className="tablet-zoom">
-                        <Plus size={15} />
-                      </span>
-                    </button>
-                    <div
-                      className="tablet-pagination"
-                      role="group"
-                      aria-label="Оберіть сторінку практикуму"
-                    >
-                      {previews.map((_, index) => (
-                        <button
-                          key={index}
-                          onClick={() => setTabletPage(index)}
-                          aria-pressed={tabletPage === index}
-                          aria-label={previewLabels[index]}
-                        >
-                          {String(index + 1).padStart(2, "0")}
-                        </button>
-                      ))}
-                      <span aria-live="polite">
-                        {tabletPage + 1} / {previews.length}
-                      </span>
-                    </div>
+            <section
+              id="vprava"
+              className="practice-spread"
+              aria-labelledby="exercise-title"
+            >
+              <div className="practice-copy">
+                <span className="source-page">Приклад зі с. 25 у PDF</span>
+                <h3 id="exercise-title">
+                  Як розповісти клієнту про результат?
+                </h3>
+                <dl className="phrase-example">
+                  <div>
+                    <dt>До</dt>
+                    <dd>«Я нарощую вії»</dd>
                   </div>
-                </div>
+                  <div>
+                    <dt>Після</dt>
+                    <dd>«Я створюю неповторний погляд»</dd>
+                  </div>
+                </dl>
+                <label htmlFor="work-sentence">
+                  Закінчи речення про свою роботу й прочитай його вголос.
+                </label>
+                <textarea
+                  id="work-sentence"
+                  rows={3}
+                  defaultValue="До мене звертаються, коли …, і я допомагаю …"
+                />
               </div>
-            </div>
-            <div className="preview-grid">
-              {previews.map((src, index) => (
-                <button
-                  key={src}
-                  className="preview-card"
-                  aria-label={`${t("Збільшити")}: ${previewLabels[index]}`}
-                  onClick={(e) => {
-                    openPreview(index, e.currentTarget)
-                  }}
-                >
-                  <div className="preview-image">
-                    <img
-                      src={src}
-                      alt={
-                        index === 0
-                          ? "Обкладинка книжки-практикуму"
-                          : `Сторінка практикуму — ${previewLabels[index].toLowerCase()}`
-                      }
-                      loading="lazy"
-                      width="420"
-                      height="594"
-                    />
-                    <span className="expand-icon">
-                      <Plus size={18} />
-                    </span>
-                  </div>
-                  <span>
-                    {previewLabels[index]} <ArrowRight size={15} />
-                  </span>
-                </button>
-              ))}
-            </div>
+              <ExcerptReader openPreview={openPreview} />
+            </section>
           </div>
         </section>
         <section className="tablet-section" aria-labelledby="tablet-title">
@@ -724,80 +718,9 @@ export default function Home() {
                 <span className="orange-text">більше, ніж продати.</span>
               </h2>
               <p>
-                Але я хочу створити формат «бути поруч», а не просто продати
-                книгу.
-                <br />
-                Ти можеш придбати книгу, а разом із нею — мою підтримку.
+                Можеш пройти вправи сама, поставити запитання в групі або
+                попрацювати над своєю розповіддю на особистій зустрічі зі мною.
               </p>
-            </div>
-            <div className="tablet-showcase">
-              <span className="handwritten tablet-annotation">
-                {language === "en"
-                  ? "a peek at your next chapter ↴"
-                  : "зазирніть у свій наступний крок ↴"}
-              </span>
-              <div className="tablet-device">
-                <span className="tablet-camera" aria-hidden="true" />
-                <div className="tablet-screen">
-                  <div className="tablet-app-bar">
-                    <BookOpen size={14} />
-                    <span>
-                      {language === "en" ? "your workbook" : "ваш практикум"}
-                    </span>
-                    <span>PDF</span>
-                  </div>
-                  <button
-                    className="tablet-page"
-                    onClick={(e) => openPreview(tabletPage, e.currentTarget)}
-                    aria-label={`${t("Збільшити")}: ${previewLabels[tabletPage]}`}
-                  >
-                    <img
-                      key={tabletPage}
-                      className="tablet-page-image"
-                      src={previews[tabletPage]}
-                      alt={
-                        tabletPage === 0
-                          ? "Обкладинка книжки-практикуму"
-                          : `${t("Сторінка практикуму")} — ${previewLabels[tabletPage].toLowerCase()}`
-                      }
-                      loading="lazy"
-                      width="420"
-                      height="594"
-                    />
-                    <span className="tablet-zoom">
-                      <Plus size={15} />
-                    </span>
-                  </button>
-                  <div
-                    className="tablet-pagination"
-                    role="group"
-                    aria-label={
-                      language === "en"
-                        ? "Choose a sample page"
-                        : "Оберіть сторінку практикуму"
-                    }
-                  >
-                    {previews.map((_, index) => (
-                      <button
-                        key={index}
-                        onClick={() => setTabletPage(index)}
-                        aria-pressed={tabletPage === index}
-                        aria-label={previewLabels[index]}
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </button>
-                    ))}
-                    <span aria-live="polite">
-                      {tabletPage + 1} / {previews.length}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <span className="handwritten tablet-footnote">
-                {language === "en"
-                  ? "tap a number. turn a page."
-                  : "торкніться цифри. гортайте далі."}
-              </span>
             </div>
           </div>
         </section>
@@ -811,13 +734,13 @@ export default function Home() {
               height="560"
             />
             <span className="portrait-label handwritten">
-              будемо знайомі, Анна Воронова
+              Будемо знайомі, Анна Воронова
             </span>
           </div>
           <div className="author-copy">
-            <span className="eyebrow">{t("АВТОРКА ПРАКТИКУМУ")}</span>
+            <span className="eyebrow">{t("Авторка практикуму")}</span>
             <h2>
-              {t("поруч із вами —")}
+              {t("Поруч із тобою —")}
               <br />
               {t("Анна Воронова")}
               <span className="orange-text">.</span>
@@ -856,13 +779,12 @@ export default function Home() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Camera size={16} /> {t("Познайомитися в Instagram")}{" "}
-              <ArrowRight size={15} />
+              <Camera size={16} /> {t("Познайомитися в Instagram")}
             </a>
           </div>
         </section>
+        <ClientStories openPreview={openPreview} />
         <section
-          id="reviews"
           className="reviews-section section-wrap"
           aria-labelledby="reviews-title"
         >
@@ -888,29 +810,14 @@ export default function Home() {
               </figure>
             ))}
           </div>
-          <div className="reviews-grid">
-            {courseReviews.map(({ name, role, quote }) => (
-              <figure key={name} className="review-card">
-                <span className="review-mark" aria-hidden="true">
-                  “
-                </span>
-                <blockquote cite={reviewSource}>
-                  <p>{quote}</p>
-                </blockquote>
-                <figcaption>
-                  <strong>{name}</strong>
-                  <span>{role}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          <CourseReviewSlider />
           <a className="text-link reviews-source" href={reviewSource}>
-            Відгуки в Instagram <ArrowRight size={15} aria-hidden="true" />
+            Відгуки в Instagram
           </a>
         </section>
         <section id="buy" className="purchase-section section-wrap">
           <div className="section-intro">
-            <span className="handwritten">обери свій формат</span>
+            <span className="handwritten">Обери свій формат</span>
             <h2>
               Обери формат,{" "}
               <span className="orange-text">який тобі найкраще підійде.</span>
@@ -919,28 +826,23 @@ export default function Home() {
           <div className="main-offer">
             <div className="offer-icon">
               <BookOpen size={39} strokeWidth={1} />
-              <span className="handwritten">{t("для роботи із собою")}</span>
             </div>
             <div className="main-offer-copy">
-              <span className="eyebrow">{t("КНИЖКА-ПРАКТИКУМ · PDF")}</span>
-              <h3>
-                {t("ваша самопрезентація")}
-                <br />
-                {t("починається тут.")}
-              </h3>
-              <p>П’ять кроків, практичні завдання та арттерапевтичні вправи.</p>
-              <span className="small-check">
-                <Check size={15} /> {t("Для самостійної роботи")}
-              </span>
+              <span className="eyebrow">{t("Книжка-практикум · PDF")}</span>
+              <h3>Як створити впевнену самопрезентацію за 5 кроків</h3>
+              <p>
+                Електронна книжка українською. П’ять кроків із практичними
+                завданнями, прикладами та трьома арттерапевтичними практиками.
+              </p>
             </div>
             <div className="main-offer-action">
               <span className="price">
                 5 <small>€</small>
               </span>
-              <span className="one-payment">{t("одноразова оплата")}</span>
+              <span className="offer-format">Самостійний практикум</span>
+              <span className="one-payment">{t("Одноразова оплата")}</span>
               <a className="pill" href={pdfPaymentLink}>
                 {t("Купити PDF за 5 €")}
-                <ArrowRight size={17} />
               </a>
               <span className="payment-note">
                 {t("Доступ одразу після оплати")}
@@ -953,7 +855,7 @@ export default function Home() {
                 className={`support-offer offer-${offer.name.toLowerCase()}`}
                 key={offer.name}
               >
-                <span className="eyebrow">{offer.name}</span>
+                <h3 className="eyebrow">{offer.name}</h3>
                 <span className="support-price">
                   {offer.price} <small>€</small>
                 </span>
@@ -967,8 +869,7 @@ export default function Home() {
                   ))}
                 </ul>
                 <a className="pill" href={offer.link}>
-                  <span>{`${t("Обрати")} ${offer.name}`}</span>{" "}
-                  <ArrowRight size={15} />
+                  {`${t("Обрати")} ${offer.name}`}
                 </a>
               </article>
             ))}
@@ -984,9 +885,9 @@ export default function Home() {
           aria-labelledby="faq-title"
         >
           <div>
-            <span className="handwritten">{t("ще кілька відповідей")}</span>
+            <span className="handwritten">{t("Ще кілька відповідей")}</span>
             <h2 id="faq-title">
-              {t("перед першим")}
+              {t("Перед першим")}
               <br />
               {t("кроком")}
               <span className="orange-text">.</span>
@@ -999,7 +900,7 @@ export default function Home() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {t("Напишіть Анні в Instagram ↗")}
+                {t("Напиши Анні в Instagram")}
               </a>
             </p>
           </div>
@@ -1021,21 +922,21 @@ export default function Home() {
           />
           {t("Анна Воронова")}
         </a>
-        <p>{t("книжка-практикум для вашої впевненості")}</p>
+        <p>{t("Книжка-практикум для твоєї впевненості")}</p>
         <div>
           <a
             href="https://www.instagram.com/selfpresentation_book?dlrf=MWQ3ejYzMzhsYW5rOQ%3D%3D&utm_source=qr"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Instagram ↗
+            Instagram
           </a>
           <a
             href="https://t.me/annavoronovastar"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Telegram ↗
+            Telegram
           </a>
         </div>
         <a
@@ -1046,98 +947,16 @@ export default function Home() {
           aria-label="Сайт студії Яворовські"
         >
           <img src="/studio-logo.png" alt="" width="42" height="42" />
-          <span>Студія Яворовські ↗</span>
+          <span>Студія Яворовські</span>
         </a>
       </footer>
-      <dialog
-        ref={dialogRef}
-        className="preview-dialog"
-        onCancel={(e) => {
-          e.preventDefault()
-          setPreview(null)
-        }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setPreview(null)
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") {
-            e.preventDefault()
-            turnPage(1)
-          }
-          if (e.key === "ArrowLeft") {
-            e.preventDefault()
-            turnPage(-1)
-          }
-        }}
-        aria-label={
-          preview !== null
-            ? `${t("Перегляд")}: ${previewLabels[preview]}`
-            : t("Фрагмент книжки")
-        }
-      >
-        <button
-          className="dialog-close"
-          onClick={() => setPreview(null)}
-          aria-label={t("Закрити фрагмент")}
-          autoFocus
-        >
-          <X size={22} />
-        </button>
-        {preview !== null && (
-          <div className="gallery-content">
-            <div
-              className="gallery-page"
-              onTouchStart={(e) => {
-                touchStart.current = {
-                  x: e.changedTouches[0].clientX,
-                  y: e.changedTouches[0].clientY,
-                }
-              }}
-              onTouchEnd={(e) => {
-                const start = touchStart.current
-                touchStart.current = null
-                if (!start) return
-                const dx = e.changedTouches[0].clientX - start.x
-                const dy = e.changedTouches[0].clientY - start.y
-                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
-                  turnPage(dx < 0 ? 1 : -1)
-              }}
-            >
-              <img
-                key={preview}
-                className={`gallery-image page-${direction}`}
-                src={previews[preview]}
-                alt={
-                  preview === 0
-                    ? "Обкладинка книжки-практикуму"
-                    : `${t("Збільшена сторінка практикуму")} — ${previewLabels[preview].toLowerCase()}`
-                }
-              />
-            </div>
-            <div className="gallery-controls">
-              <button
-                onClick={() => turnPage(-1)}
-                aria-label={
-                  language === "en" ? "Previous preview" : "Попередній фрагмент"
-                }
-              >
-                <ArrowLeft size={20} />
-              </button>
-              <span role="status" aria-live="polite" aria-atomic="true">
-                {previewLabels[preview]} / {previews.length}
-              </span>
-              <button
-                onClick={() => turnPage(1)}
-                aria-label={
-                  language === "en" ? "Next preview" : "Наступний фрагмент"
-                }
-              >
-                <ArrowRight size={20} />
-              </button>
-            </div>
-          </div>
-        )}
-      </dialog>
+      {preview && (
+        <PreviewDialog
+          initialPage={preview.page}
+          trigger={preview.trigger}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </>
   )
 }

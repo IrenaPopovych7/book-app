@@ -23,8 +23,6 @@ const english: Record<string, string> = {
   "Отримати PDF за 5 €": "Get the PDF for €5",
   "Купити PDF за 5 €": "Buy the PDF for €5",
   "Зазирнути всередину": "Take a look inside",
-  "48 сторінок · PDF одразу після оплати":
-    "48 pages · PDF available after payment",
   "знайомство з собою ↴": "a little closer to yourself ↴",
   "Обкладинка книжки Анни Воронової «Як створити впевнену самопрезентацію за 5 кроків»":
     "Cover of Anna Voronova’s Ukrainian workbook, How to Create a Confident Self-Introduction in 5 Steps",
@@ -70,8 +68,8 @@ const english: Record<string, string> = {
   "Анна Воронова, авторка книжки-практикуму":
     "Anna Voronova, author of the workbook",
   "будемо знайомі, Анна ♡": "hello, I’m Anna ♡",
-  "АВТОРКА ПРАКТИКУМУ": "MEET THE AUTHOR",
-  "поруч із вами —": "here beside you —",
+  "Авторка практикуму": "Meet the author",
+  "Поруч із тобою —": "Here beside you —",
   "Анна Воронова": "Anna Voronova",
   "Підприємниця, арткоуч і терапевтка. Представниця Business Woman у Португалії та експертка зі створення впевненої самопрезентації.":
     "Entrepreneur, art coach, and therapist. Business Woman representative in Portugal and a specialist in confident self-introductions.",
@@ -89,13 +87,11 @@ const english: Record<string, string> = {
   "А якщо хочеться підтримки, можна обрати її додатково.":
     "If you’d like some support, you can add it along the way.",
   "для роботи із собою": "a little time for yourself",
-  "КНИЖКА-ПРАКТИКУМ · PDF": "PRACTICAL WORKBOOK · PDF",
+  "Книжка-практикум · PDF": "Practical workbook · PDF",
   "ваша самопрезентація": "your self-introduction",
   "починається тут.": "starts here.",
-  "48 сторінок українською. П’ять кроків, практичні завдання та арттерапевтичні вправи.":
-    "48 pages in Ukrainian. Five steps, practical activities, and art-therapy exercises.",
   "Для самостійної роботи": "For independent practice",
-  "одноразова оплата": "one-time payment",
+  "Одноразова оплата": "One-time payment",
   "Купити PDF": "Buy the PDF",
   "Доступ одразу після оплати": "Available immediately after payment",
   "хочеться пройти цей шлях разом?": "would you like some company?",
@@ -103,52 +99,52 @@ const english: Record<string, string> = {
   Обрати: "Choose",
   "Усі пакети оплачуються через WayForPay. PDF входить до кожного пакета.":
     "All packages are paid through WayForPay. Every package includes the Ukrainian PDF.",
-  "Читати й відчувати підтримку": "Read with a little support",
-  "Додати особистий зворотний зв’язок": "Add personal feedback",
-  "Більше простору для особистої роботи": "More space for personal exploration",
-  "Книжка у форматі PDF": "Ukrainian PDF workbook",
-  "Закрита група підтримки": "Private support group",
-  "Запитання за матеріалами книжки": "Ask questions about the workbook",
-  "Усе з пакета STANDARD": "Everything in STANDARD",
-  "Одна індивідуальна онлайн-зустріч": "One individual online session",
+  "Практикум із групою підтримки": "Workbook with a support group",
+  "Група й одна особиста онлайн-зустріч для роботи над самопрезентацією":
+    "Group support and one individual online session to work on your introduction",
+  "Дві особисті зустрічі та розбір арттерапевтичної практики":
+    "Two individual sessions and a review of an art-therapy exercise",
+  "Книжка-практикум у форматі PDF": "PDF workbook",
+  "Доступ до закритої групи підтримки": "Access to the private support group",
+  "Можливість ставити запитання за матеріалами книжки":
+    "Ask questions about the workbook",
+  "Одна особиста онлайн-зустріч з Анною":
+    "One individual online session with Anna",
   "Допомога зі створенням або доопрацюванням самопрезентації":
     "Help creating or refining your self-introduction",
-  "Книжка PDF, група та запитання":
-    "Ukrainian PDF, group access, and questions",
-  "Дві індивідуальні зустрічі": "Two individual sessions",
-  "Допомога із самопрезентацією": "Help with your self-introduction",
+  "Дві особисті зустрічі з Анною": "Two individual sessions with Anna",
   "Розбір арттерапевтичної практики": "Review of an art-therapy exercise",
   "Підтримка зі складними переживаннями під час читання":
     "Support with difficult feelings that arise while reading",
-  "ще кілька відповідей": "a few more answers",
-  "перед першим": "before your",
+  "Ще кілька відповідей": "A few more answers",
+  "Перед першим": "Before your",
   кроком: "first step",
   "Залишилися запитання?": "Still have questions?",
-  "Напишіть Анні в Instagram ↗": "Message Anna on Instagram ↗",
+  "Напиши Анні в Instagram": "Message Anna on Instagram",
   "Це паперова чи електронна книжка?":
     "Is this a printed book or a digital workbook?",
-  "Це електронна книжка-практикум українською мовою: 48 сторінок у форматі PDF. Її можна читати на телефоні, планшеті або комп’ютері. Для письмової роботи можна роздрукувати потрібні сторінки.":
-    "This is a 48-page digital workbook in Ukrainian, provided as a PDF. Read it on your phone, tablet, or computer, or print the pages you’d like to write on. The English website does not include an English edition of the workbook.",
+  "Це електронний практикум українською мовою у форматі PDF. Читай на телефоні, планшеті чи комп’ютері. Сторінки з вправами можна роздрукувати й заповнювати від руки.":
+    "The workbook is a Ukrainian-language PDF. Read it on a phone, tablet or computer, or print the exercises to fill in by hand.",
   "Як я отримаю книжку після оплати?": "How will I receive the workbook?",
-  "PDF доступний автоматично одразу після успішної оплати через WayForPay. Доставка фізичного примірника не потрібна.":
-    "The PDF is available automatically after successful payment through WayForPay. There is no physical book to ship.",
+  "Одразу після успішної оплати через WayForPay ти отримаєш доступ до PDF.":
+    "You will receive access to the PDF as soon as your WayForPay payment succeeds.",
   "Чи потрібен досвід публічних виступів?":
     "Do I need public-speaking experience?",
-  "Ні. Практикум підійде, якщо ви лише починаєте розповідати про свою справу або хочете по-новому сформулювати вже знайому самопрезентацію. Рухайтеся у власному темпі й повертайтеся до вправ за потреби.":
-    "No. Use the workbook whether you’re introducing your work for the first time or refreshing an introduction you already use. Move at your own pace and revisit the exercises whenever you need to.",
+  "Можеш почати з першого знайомства. Запиши, як ти зараз відповідаєш на запитання «Чим ти займаєшся?», і допрацьовуй свою відповідь із кожним кроком.":
+    "Start with a first meeting. Write down how you answer “What do you do?” today and revise your answer as you work through the steps.",
   "Чи достатньо самої книжки без підтримки?":
     "Can I use the workbook without extra support?",
   "Так. PDF — самостійний завершений продукт для роботи над самопрезентацією. Група та індивідуальні зустрічі входять лише до відповідних пакетів і є додатковим форматом підтримки.":
     "Yes. The PDF is a complete, standalone resource for working on your self-introduction. Group access and individual sessions are optional and included only in the relevant packages.",
   "Який пакет обрати?": "Which package should I choose?",
-  "Оберіть PDF за 5 €, якщо хочете працювати самостійно. STANDARD додає групу та можливість ставити запитання. PREMIUM — одну індивідуальну онлайн-зустріч, VIP — дві зустрічі та розбір арттерапевтичної практики. Деталі підтримки можна уточнити в авторки через Instagram.":
-    "Choose the €5 PDF to work independently. STANDARD adds group access and questions. PREMIUM includes one individual online session; VIP includes two sessions and a review of an art-therapy exercise. Contact Anna on Instagram to confirm support details and available session languages before purchasing.",
+  "Обери PDF за 5 €, якщо хочеш працювати самостійно. У STANDARD є група підтримки. PREMIUM додає одну особисту онлайн-зустріч, а VIP — дві зустрічі та розбір арттерапевтичної практики. Про деталі можеш запитати Анну в Instagram.":
+    "Choose the €5 PDF for independent practice. STANDARD includes group support. PREMIUM adds one individual online session. VIP includes two meetings and a review of an art-therapy exercise. Ask Anna on Instagram for details.",
   "вам є що сказати.": "you have something to say.",
   "нехай вас почують.": "let your voice be heard.",
   "Почати з книжки за 5 €": "Start with the workbook for €5",
   "своїми словами. у своєму темпі.": "your words. your own pace.",
-  "книжка-практикум для вашої впевненості":
-    "a practical workbook for your confidence",
+  "Книжка-практикум для твоєї впевненості":
+    "A practical workbook for your confidence",
   "Закрити фрагмент": "Close preview",
 }
 export function translator(language: Language) {
