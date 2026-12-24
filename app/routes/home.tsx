@@ -440,10 +440,6 @@ export default function Home() {
               Створи свою <span className="orange-text">самопрезентацію,</span>{" "}
               щоб впевнено презентувати себе і свою послугу
             </h1>
-            <p className="hero-description">
-              За п’ять кроків ти підготуєш відповідь на запитання «Чим ти
-              займаєшся?» і потренуєшся вимовляти її вголос.
-            </p>
             <div className="hero-actions">
               <a className="pill" href={pdfPaymentLink}>
                 {t("Купити PDF за 5 €")}
@@ -452,9 +448,6 @@ export default function Home() {
                 Спробувати вправу
               </a>
             </div>
-            <p className="handwritten hero-quote">
-              «Почути мають саме тебе» <cite>Анна Воронова</cite>
-            </p>
           </div>
           <div className="hero-visual">
             <div className="hero-tablet-scene">
@@ -592,8 +585,8 @@ export default function Home() {
         >
           <div className="section-intro">
             <h2 id="for-you-title">
-              Коли ця книжка{" "}
-              <span className="orange-text">стане у пригоді?</span>
+              Ця книжка стане у пригоді,{" "}
+              <span className="orange-text">якщо ти:</span>
             </h2>
           </div>
           <div className="situation-grid">
@@ -647,11 +640,6 @@ export default function Home() {
               </p>
             </div>
             <div className="book-description-copy">
-              <p className="book-description-support">
-                Поки працюєш із вправами, ти збираєш чернетку розповіді про
-                себе. Перед зустріччю з клієнтом повернися до неї й добери
-                приклад, який відповідає його запиту.
-              </p>
               <p className="book-description-lead">
                 <strong>Що всередині</strong>
               </p>
@@ -681,30 +669,6 @@ export default function Home() {
               className="practice-spread"
               aria-labelledby="exercise-title"
             >
-              <div className="practice-copy">
-                <span className="source-page">Приклад зі с. 25 у PDF</span>
-                <h3 id="exercise-title">
-                  Як розповісти клієнту про результат?
-                </h3>
-                <dl className="phrase-example">
-                  <div>
-                    <dt>До</dt>
-                    <dd>«Я нарощую вії»</dd>
-                  </div>
-                  <div>
-                    <dt>Після</dt>
-                    <dd>«Я створюю неповторний погляд»</dd>
-                  </div>
-                </dl>
-                <label htmlFor="work-sentence">
-                  Закінчи речення про свою роботу й прочитай його вголос.
-                </label>
-                <textarea
-                  id="work-sentence"
-                  rows={3}
-                  defaultValue="До мене звертаються, коли …, і я допомагаю …"
-                />
-              </div>
               <ExcerptReader openPreview={openPreview} />
             </section>
           </div>
@@ -781,43 +745,8 @@ export default function Home() {
             >
               <Camera size={16} /> {t("Познайомитися в Instagram")}
             </a>
-          </div>
-        </section>
-        <ClientStories openPreview={openPreview} />
-        <section
-          className="reviews-section section-wrap"
-          aria-labelledby="reviews-title"
-        >
-          <div className="section-intro">
-            <h2 id="reviews-title">
-              Відгуки учасниць курсу<span className="orange-text">.</span>
-            </h2>
-            <p>
-              З курсу «Впевнена самопрезентація» виросла ця книжка-практикум.
-            </p>
-          </div>
-          <div className="reviews-photo-grid">
-            {reviewPhotos.map(({ src, alt, caption }) => (
-              <figure key={src} className="review-photo-card">
-                <img
-                  src={src}
-                  alt={alt}
-                  loading="lazy"
-                  width="1024"
-                  height="1280"
-                />
-                <figcaption>{caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <CourseReviewSlider />
-          <a className="text-link reviews-source" href={reviewSource}>
-            Відгуки в Instagram
-          </a>
-        </section>
         <section id="buy" className="purchase-section section-wrap">
           <div className="section-intro">
-            <span className="handwritten">Обери свій формат</span>
             <h2>
               Обери формат,{" "}
               <span className="orange-text">який тобі найкраще підійде.</span>
@@ -879,6 +808,37 @@ export default function Home() {
               "Усі пакети оплачуються через WayForPay. PDF входить до кожного пакета."
             )}
           </p>
+        </section>
+          </div>
+        </section>
+        <ClientStories openPreview={openPreview} />
+        <section
+          className="reviews-section section-wrap"
+          aria-labelledby="reviews-title"
+        >
+          <div className="section-intro">
+            <h2 id="reviews-title">
+              Відгуки<span className="orange-text">.</span>
+            </h2>
+          </div>
+          <div className="reviews-photo-grid">
+            {reviewPhotos.map(({ src, alt, caption }) => (
+              <figure key={src} className="review-photo-card">
+                <img
+                  src={src}
+                  alt={alt}
+                  loading="lazy"
+                  width="1024"
+                  height="1280"
+                />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <CourseReviewSlider />
+          <a className="text-link reviews-source" href={reviewSource}>
+            Відгуки в Instagram
+          </a>
         </section>
         <section
           className="faq-section section-wrap"
